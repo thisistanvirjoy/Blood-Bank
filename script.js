@@ -51,7 +51,9 @@ const donationData = [
 
 // Function to populate the donation table
 function populateDonationTable() {
+    if (typeof document === 'undefined') return;
     const tableBody = document.getElementById('donationTableBody');
+    if (!tableBody) return;
     tableBody.innerHTML = '';
 
     donationData.forEach(donation => {
@@ -75,7 +77,7 @@ function populateDonationTable() {
 }
 
 // Function to generate action buttons or status based on donation status
-function getActionButtons(donation) {
+export function getActionButtons(donation) {
     if (donation.status === 'Pending') {
         return `
             <button class="btn btn-approve" onclick="handleDonation('approve', '${donation.donorName}')">APPROVE</button>
@@ -88,7 +90,7 @@ function getActionButtons(donation) {
 }
 
 // Function to handle donation approval/rejection
-function handleDonation(action, donorName) {
+export function handleDonation(action, donorName) {
     const donation = donationData.find(d => d.donorName === donorName && d.status === 'Pending');
     if (donation) {
         donation.status = action === 'approve' ? 'Approved' : 'Rejected';
@@ -98,13 +100,21 @@ function handleDonation(action, donorName) {
 }
 
 // Initialize the table when the page loads
-document.addEventListener('DOMContentLoaded', () => {
-    populateDonationTable();
-});
+if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+        populateDonationTable();
+    });
 
-// Logout functionality
-document.getElementById('logoutBtn').addEventListener('click', (e) => {
-    e.preventDefault();
-    // Add logout logic here
-    alert('Logout clicked');
-});
+    // Logout functionality
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            // Add logout logic here
+            alert('Logout clicked');
+        });
+    }
+
+    // Expose handleDonation to the global scope for onclick handlers
+    window.handleDonation = handleDonation;
+}
