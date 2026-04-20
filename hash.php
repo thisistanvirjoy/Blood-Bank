@@ -1,3 +1,12 @@
+<?php
+session_start();
+
+// Restrict access to admins only
+if (!isset($_SESSION['user_id']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
+    header("Location: admin-login.php");
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +15,12 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header>
+    <div class="logo">📍 Blood Bank Management System</div>
+    <div class="nav-links">
+        <a href="admin.php" class="nav-btn">Back to Dashboard</a>
+    </div>
+</header>
 <div class="login-container">
     <div class="login-card">
         <h2>Generate Password Hash</h2>
